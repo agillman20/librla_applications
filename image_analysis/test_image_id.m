@@ -110,7 +110,8 @@ B_id = reshape(B2_id, m, n, nc);
 figure(3)
 imagesc(uint8(B_id))
 axis image
-title(strrep(sprintf('Rank-%d id_sketch', k_id),'_','\_'))
+mark_skeleton(gca, piv(1:k_id), n, nc)
+title(strrep(sprintf('Rank-%d id_sketch (lines: skeleton columns)', k_id),'_','\_'))
 
 rel_error_id = norm(A2 - B2_id, 'fro') / norm(A2, 'fro');
 fprintf('id_sketch(k=%d): %.3fs, error %.6e\n', k_id, elapsed_id, rel_error_id);
@@ -155,7 +156,8 @@ B_id2 = reshape(B2_id2, m, n, nc);
 figure(5)
 imagesc(uint8(B_id2))
 axis image
-title(strrep(sprintf('Rank-%d id_sketch (extra_samples=%d, power_iter=%d)', k_id2, extra, piter),'_','\_'))
+mark_skeleton(gca, piv2(1:k_id2), n, nc)
+title(strrep(sprintf('Rank-%d id_sketch (extra_samples=%d, power_iter=%d; lines: skeleton columns)', k_id2, extra, piter),'_','\_'))
 
 rel_error_id2 = norm(A2 - B2_id2, 'fro') / norm(A2, 'fro');
 fprintf('id_sketch(k=%d, extra_samples=%d, power_iter=%d): %.3fs, error %.6e\n', k_id2, extra, piter, elapsed_id2, rel_error_id2);

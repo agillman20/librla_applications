@@ -44,6 +44,33 @@ using Printf
 include(joinpath(@__DIR__, "..", "julia", "librla.jl"))
 using .librla
 
+const CHANNEL_COLORS = [:red, :lime, :deepskyblue]
+const CHANNEL_NAMES = ["R", "G", "B"]
+
+"""
+    mark_skeleton!(ax, skel_idx, n, nc; linewidth=0.8, legend=true)
+
+Mark ID skeleton columns on an image axis. Column `j` of the m x (n*nc)
+matrix `A2 = hcat(R, G, B)` is pixel column `mod(j-1, n)+1` in channel
+`div(j-1, n)+1`. Each skeleton column is drawn as a vertical line colored
+by its channel.
+"""
+function mark_skeleton!(ax, skel_idx, n, nc; linewidth=0.8, legend=true)
+    cols = mod.(skel_idx .- 1, n) .+ 1
+    chan = div.(skel_idx .- 1, n) .+ 1
+    any_drawn = false
+    for c in 1:nc
+        x = cols[chan .== c]
+        isempty(x) && continue
+        # image! places pixel column c over [c-1, c]; draw at its center
+        vlines!(ax, x .- 0.5; color=(CHANNEL_COLORS[mod1(c, 3)], 0.8),
+                linewidth=linewidth, label="skeleton ($(CHANNEL_NAMES[mod1(c, 3)]))")
+        any_drawn = true
+    end
+    legend && any_drawn && axislegend(ax; position=:rt)
+    return ax
+end
+
 # Load image
 # image_file = "pexels-flickr-149387.jpg"
 image_file = "pexels-anniroenkae-4793404.jpg"
@@ -129,8 +156,9 @@ B_rec = clamp.(B2_id[:, 2n+1:3n], 0, 255) / 255
 img_rec = RGB.(R_rec, G_rec, B_rec)
 
 fig3 = Figure()
-ax3 = GLMakie.Axis(fig3[1,1], title="Rank-$k_id id_sketch", aspect=DataAspect(), yreversed=true)
+ax3 = GLMakie.Axis(fig3[1,1], title="Rank-$k_id id_sketch (lines: skeleton columns)", aspect=DataAspect(), yreversed=true)
 image!(ax3, permutedims(img_rec, (2,1)))
+mark_skeleton!(ax3, piv[1:k_id], n, nc)
 scr3 = display(GLMakie.Screen(title="Figure 3"), fig3)
 GLFW.SetWindowPos(scr3.glscreen, 150, 150)
 
@@ -184,8 +212,9 @@ B_rec = clamp.(B2_id2[:, 2n+1:3n], 0, 255) / 255
 img_rec = RGB.(R_rec, G_rec, B_rec)
 
 fig5 = Figure()
-ax5 = GLMakie.Axis(fig5[1,1], title="Rank-$k_id2 id_sketch (extra_samples=$extra, power_iter=$piter)", aspect=DataAspect(), yreversed=true)
+ax5 = GLMakie.Axis(fig5[1,1], title="Rank-$k_id2 id_sketch (extra_samples=$extra, power_iter=$piter; lines: skeleton columns)", aspect=DataAspect(), yreversed=true)
 image!(ax5, permutedims(img_rec, (2,1)))
+mark_skeleton!(ax5, piv2[1:k_id2], n, nc)
 scr5 = display(GLMakie.Screen(title="Figure 5"), fig5)
 GLFW.SetWindowPos(scr5.glscreen, 250, 250)
 

@@ -6,4 +6,4 @@
 % Date: April 22, 2026
 % Assisted by: Claude Code (Anthropic)
 
-addpath('../matlab')
+addpath(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'librla6', 'distrib', 'matlab'))

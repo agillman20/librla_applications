@@ -36,7 +36,6 @@ Assisted by: Claude Code (Anthropic)
 import sys
 import os
 import time
-from pathlib import Path
 import numpy as np
 from numpy.linalg import norm
 import matplotlib.pyplot as plt
@@ -55,6 +54,27 @@ A = np.array(Image.open(image_file))
 
 m, n, nc = A.shape
 print(f'Image: {image_file}, size: {m} x {n} x {nc}')
+
+CHANNEL_COLORS = ['red', 'lime', 'deepskyblue']
+CHANNEL_NAMES = ['R', 'G', 'B']
+
+
+def mark_skeleton(ax, skel_idx, nc, linewidth=0.8, legend=True):
+    """Mark ID skeleton columns on an image axis.
+
+    Column j of the m x (n*nc) matrix is pixel column j // nc, channel j % nc.
+    Each skeleton column is drawn as a vertical line colored by its channel.
+    """
+    skel_idx = np.asarray(skel_idx)
+    for c in range(nc):
+        cols = skel_idx[skel_idx % nc == c] // nc
+        for i, x in enumerate(cols):
+            ax.axvline(x, color=CHANNEL_COLORS[c % 3], linewidth=linewidth,
+                       alpha=0.8,
+                       label=f'skeleton ({CHANNEL_NAMES[c % 3]})' if i == 0 else None)
+    if legend:
+        ax.legend(loc='upper right', fontsize='small', framealpha=0.7)
+
 
 plt.figure(1)
 plt.imshow(A)
@@ -115,7 +135,8 @@ B_id = B2_id.reshape(m, n, nc)
 
 plt.figure(3)
 plt.imshow(np.clip(B_id, 0, 255).astype(np.uint8))
-plt.title(f'Rank-{k_id} id_sketch')
+mark_skeleton(plt.gca(), piv[:k_id], nc)
+plt.title(f'Rank-{k_id} id_sketch (lines: skeleton columns)')
 plt.draw()
 
 rel_error_id = norm(A2 - B2_id, 'fro') / norm(A2, 'fro')
@@ -160,7 +181,8 @@ B_id2 = B2_id2.reshape(m, n, nc)
 
 plt.figure(5)
 plt.imshow(np.clip(B_id2, 0, 255).astype(np.uint8))
-plt.title(f'Rank-{k_id2} id_sketch (extra_samples={extra}, power_iter={piter})')
+mark_skeleton(plt.gca(), piv2[:k_id2], nc)
+plt.title(f'Rank-{k_id2} id_sketch (extra_samples={extra}, power_iter={piter}; lines: skeleton columns)')
 plt.draw()
 
 rel_error_id2 = norm(A2 - B2_id2, 'fro') / norm(A2, 'fro')
@@ -204,8 +226,6 @@ print(f'{"qr_sketch(k=" + str(k_qr) + ", extra, power)":<40} {k_qr:4d}    {rel_e
 # ========================================================================
 # Publication-quality composite figure
 # ========================================================================
-
-SCRIPT_DIR = Path(__file__).parent
 
 pub_rcParams = {
     'font.size': 8,
@@ -252,9 +272,10 @@ with plt.rc_context(pub_rcParams):
         axes_pub[2, j].set_title(images[3 + j][1])
         axes_pub[2, j].axis('off')
 
+    # Mark ID skeleton (interpolation) columns on (c) and (e)
+    mark_skeleton(axes_pub[1, 1], piv[:k_id], nc, linewidth=0.5)
+    mark_skeleton(axes_pub[2, 1], piv2[:k_id2], nc, linewidth=0.5, legend=False)
+
     fig_pub.subplots_adjust(hspace=0.02, wspace=0.05)
 
-    fig_pub.savefig(SCRIPT_DIR / "imageEX.png", dpi=600, bbox_inches='tight')
-    print("\nSaved imageEX.png")
-
-plt.show(block=False)
+plt.show()
