@@ -43,3 +43,5 @@ docs/_static/*.pyc
 image_analysis/imageEX.png
 climate_analysis/svdAll.png
 climate_analysis/sstModes.png
+climate_analysis/sst_modes.png
+climate_analysis/sst_modes_sketch.png
