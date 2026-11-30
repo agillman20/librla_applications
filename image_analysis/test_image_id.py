@@ -36,6 +36,7 @@ Assisted by: Claude Code (Anthropic)
 import sys
 import os
 import time
+from pathlib import Path
 import numpy as np
 from numpy.linalg import norm
 import matplotlib.pyplot as plt
@@ -47,7 +48,8 @@ import librla
 
 # Load image
 image_file = 'pexels-flickr-149387.jpg'
-# image_file = 'pexels-anniroenkae-4793404.jpg'
+#image_file = 'pexels-anniroenkae-4793404.jpg'
+#image_file = 'pexels-andre-ulysses-de-salis-2100065-7824822.jpg'
 A = np.array(Image.open(image_file))
 
 # A = np.transpose(A, (1, 0, 2))
@@ -227,6 +229,8 @@ print(f'{"qr_sketch(k=" + str(k_qr) + ", extra, power)":<40} {k_qr:4d}    {rel_e
 # Publication-quality composite figure
 # ========================================================================
 
+SCRIPT_DIR = Path(__file__).parent
+
 pub_rcParams = {
     'font.size': 8,
     'axes.labelsize': 8,
@@ -277,5 +281,8 @@ with plt.rc_context(pub_rcParams):
     mark_skeleton(axes_pub[2, 1], piv2[:k_id2], nc, linewidth=0.5, legend=False)
 
     fig_pub.subplots_adjust(hspace=0.02, wspace=0.05)
+
+    fig_pub.savefig(SCRIPT_DIR / "imageEX.png", dpi=600, bbox_inches='tight')
+    print("\nSaved imageEX.png")
 
 plt.show()
