@@ -4,4 +4,4 @@ python3 -m venv venv
 source venv/bin/activate
 
 pip install --upgrade pip
-pip install numpy scipy netCDF4 matplotlib requests pillow
+pip install numpy scipy librla netCDF4 matplotlib requests pillow

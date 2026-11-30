@@ -37,7 +37,6 @@ import sys
 import os
 import re
 import time
-import shutil
 from pathlib import Path
 from datetime import datetime
 
@@ -423,7 +422,6 @@ print("=" * 70)
 # ========================================================================
 
 SCRIPT_DIR = Path(__file__).parent
-PAPER_DIR = SCRIPT_DIR.parent.parent / "paper"
 
 pub_rcParams = {
     'font.size': 8,
@@ -469,9 +467,6 @@ with plt.rc_context(pub_rcParams):
     fig5.savefig(SCRIPT_DIR / "svdAll.png", dpi=600, bbox_inches='tight')
     print("\nSaved svdAll.png")
 
-    shutil.copy2(SCRIPT_DIR / "svdAll.png", PAPER_DIR / "svdAll.png")
-    print(f"Copied to {PAPER_DIR / 'svdAll.png'}")
-
 # --- sstModes.png: 5-mode randomized SVD EOF figure ---
 with plt.rc_context(pub_rcParams):
     fig6, axes6 = plt.subplots(5, 2, figsize=(7.0, 8.0))
@@ -496,8 +491,5 @@ with plt.rc_context(pub_rcParams):
     fig6.subplots_adjust(top=0.97, bottom=0.04, hspace=0.55, wspace=0.30)
     fig6.savefig(SCRIPT_DIR / "sstModes.png", dpi=600, bbox_inches='tight')
     print("\nSaved sstModes.png")
-
-    shutil.copy2(SCRIPT_DIR / "sstModes.png", PAPER_DIR / "sstModes.png")
-    print(f"Copied to {PAPER_DIR / 'sstModes.png'}")
 
 plt.show(block=False)

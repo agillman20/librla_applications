@@ -36,7 +36,6 @@ Assisted by: Claude Code (Anthropic)
 import sys
 import os
 import time
-import shutil
 from pathlib import Path
 import numpy as np
 from numpy.linalg import norm
@@ -207,7 +206,6 @@ print(f'{"qr_sketch(k=" + str(k_qr) + ", extra, power)":<40} {k_qr:4d}    {rel_e
 # ========================================================================
 
 SCRIPT_DIR = Path(__file__).parent
-PAPER_DIR = SCRIPT_DIR.parent.parent / "paper"
 
 pub_rcParams = {
     'font.size': 8,
@@ -258,8 +256,5 @@ with plt.rc_context(pub_rcParams):
 
     fig_pub.savefig(SCRIPT_DIR / "imageEX.png", dpi=600, bbox_inches='tight')
     print("\nSaved imageEX.png")
-
-    shutil.copy2(SCRIPT_DIR / "imageEX.png", PAPER_DIR / "imageEX.png")
-    print(f"Copied to {PAPER_DIR / 'imageEX.png'}")
 
 plt.show(block=False)

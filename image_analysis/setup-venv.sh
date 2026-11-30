@@ -4,4 +4,4 @@ python3 -m venv venv
 source venv/bin/activate
 
 pip install --upgrade pip
-pip install numpy scipy matplotlib pillow requests
+pip install numpy scipy librla matplotlib pillow requests
